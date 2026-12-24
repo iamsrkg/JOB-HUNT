@@ -27,20 +27,24 @@ This started as a 2020 college project. In 2026 I revisited it as a **security-h
 | **Real people's data** in the seed SQL | Replaced with fictional demo data |
 
 ## Proof: end-to-end tests
-`tests/e2e.sh` drives the running app over HTTP and checks the database. It has 43 checks, covering:
+`tests/e2e.sh` drives the running app over HTTP and checks the database. It runs 44 checks, covering:
+- every public page and the admin login rendering without PHP errors
 - the SQL-injection bypass failing
 - CSRF rejection
 - a job seeker being locked out of the admin area
 - a recruiter getting 403/404 on another company's data
 - a PHP file disguised as a PDF being rejected
 - resumes being unreachable directly
-- XSS escaping, duplicate-application blocking
+- XSS escaping
+- duplicate-application blocking
 - the reject workflow
 - legacy password upgrades
 
 ```bash
-B=http://127.0.0.1:8000 DB_PORT=3306 bash tests/e2e.sh     # RESULT: 43 passed, 0 failed
+B=http://127.0.0.1:8000 DB_PORT=3306 bash tests/e2e.sh     # RESULT: 44 passed, 0 failed
 ```
+
+CI (`.github/workflows/docker-e2e.yml`) lints the PHP files, builds the Docker image, starts it with its own MariaDB and runs these checks on every push to `master` and on pull requests.
 
 ## Try it in your browser
 
@@ -82,9 +86,17 @@ lib/bootstrap.php        DB connection, prepared-statement helper, sessions, CSR
 connection/db.php        entry points that load the bootstrap (public side / Admin side)
 index.php, blog-single.php, apply_job.php, sign_up.php, job-post.php, myprofile.php, profile_add.php
 Admin/                   dashboard, jobs, companies, categories, accounts, applications, download_resume.php
+router.php               request router for PHP's built-in server, with the same deny rules as .htaccess
 tests/e2e.sh             end-to-end HTTP + database tests
 job_portal.sql           schema + fictional demo data
+Dockerfile, docker/      one image: Apache + PHP 8.3 + MariaDB, seeded on start
+.devcontainer/           the Codespaces setup behind the one-click demo
+render.yaml              Render Blueprint (one free Docker web service)
 ```
 
 ## Stack
 PHP 8 (mysqli, prepared statements) · MySQL/MariaDB · Bootstrap 4 · jQuery · PHPMailer 7
+
+## Author
+
+Sudheer Kumar Gupta · [GitHub](https://github.com/iamsrkg) · [Portfolio](https://iamsrkg.github.io/portfolio/) · [LinkedIn](https://www.linkedin.com/in/iamsrkg)
